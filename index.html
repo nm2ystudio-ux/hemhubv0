@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HEM Hub — Data & Disiplin</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#ffffff; --ink:#0b1324; --muted:#6b7280; --line:#e8ecf4;
+  --accent:#5375ff; --accent-2:#86a7ff;
+  --good:#16a34a; --warn:#f59e0b; --bad:#ef4444; --info:#0ea5e9;
+  --radius:16px; --gap:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Noto Sans",Arial}
+header{
+  background:linear-gradient(135deg,#123d71 0%,#0a2b4f 70%);
+  color:#fff; padding:20px 16px 80px; position:relative;
+}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1200px;margin:auto}
+header h1{margin:0;font-size:22px}
+header .actions{display:flex;gap:8px;flex-wrap:wrap}
+button, .btn{border:1px solid transparent;background:var(--accent);color:#fff;padding:10px 12px;border-radius:12px;cursor:pointer;font-weight:600}
+button.ghost,.btn.ghost{background:transparent;border-color:#8fb0ff;color:#e3ecff}
+button.warn{background:var(--warn);color:#111}
+button.bad{background:var(--bad)}
+button.good{background:var(--good)}
+main{max-width:1200px;margin:-60px auto 60px;padding:0 16px}
+.grid{display:grid;grid-template-columns:260px 1fr 330px;gap:var(--gap)}
+@media(max-width:1080px){.grid{grid-template-columns:1fr}}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 6px 16px rgba(18, 34, 66,.06);
+}
+.card.pad{padding:16px}
+.section-title{font-weight:700;margin:0 0 10px}
+.small{color:var(--muted);font-size:12px}
+.row{display:flex;gap:10px;align-items:center}
+.kpi{
+  display:grid; gap:12px;
+}
+.kpi .item{display:flex;align-items:center;gap:12px;padding:10px;border:1px dashed var(--line);border-radius:12px}
+.kpi .bubble{min-width:46px;height:46px;border-radius:12px;display:grid;place-content:center;font-weight:800}
+.goodbg{background:#eaf7ee;color:var(--good)}
+.warnbg{background:#fff6e5;color:var(--warn)}
+.badbg{background:#ffebeb;color:var(--bad)}
+.infobg{background:#eaf5ff;color:#0b62b0}
+.progress{height:8px;background:#eef2ff;border-radius:99px;overflow:hidden}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.list{display:grid;gap:10px}
+.list .li{border:1px solid var(--line);border-radius:12px;padding:10px}
+.upcoming{display:grid;gap:12px;grid-template-columns:1fr 1fr 1fr}
+@media(max-width:1080px){.upcoming{grid-template-columns:1fr}}
+.badge{font-size:11px;padding:4px 8px;border-radius:99px;background:#eff4ff;color:#264ea0;border:1px solid #d7e2ff}
+.tag{font-size:11px;padding:4px 8px;border-radius:8px;background:#f6f7fb;border:1px solid var(--line);color:var(--muted)}
+.head-row{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:#fcfdff;display:flex;align-items:center;gap:8px;font-weight:700}
+.chip i{width:10px;height:10px;border-radius:50%}
+i.g{background:var(--good)} i.w{background:var(--warn)} i.b{background:var(--bad)} i.i{background:var(--info)}
+.calendar .slot{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.calendar .time{font-weight:800;width:64px}
+.calendar .what{flex:1}
+.hr{height:1px;background:var(--line);margin:10px 0}
+.stat{height:180px}
+.footer-ctrl{display:flex;gap:8px;flex-wrap:wrap}
+input[type="file"]{display:none}
+.label-file{border:1px dashed #a7beff;color:#264ea0;background:#f4f7ff;padding:10px 12px;border-radius:12px;cursor:pointer}
+select, input[type="date"], input[type="text"], input[type="number"], textarea{
+  width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff
+}
+.modal{position:fixed;inset:0;background:rgba(7,14,28,.36);display:none;align-items:center;justify-content:center;padding:16px}
+.modal .sheet{max-width:560px;width:100%;background:#fff;border-radius:16px;padding:16px}
+.modal.show{display:flex}
+.print-hide{display:inherit}
+@media print{
+  header,.print-hide{display:none}
+  main{margin:0;padding:0}
+  .grid{gap:8px}
+}
+.smallmuted{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div>
+      <h1>HEM Hub — Pengurusan Disiplin & Kebajikan</h1>
+      <div class="small">Ringkasan sub-unit: Disiplin/SSDM · Kehadiran · 3K · RMT · KWAMP · SPBT · PPDa · Kebajikan & Kaunseling · Program</div>
+    </div>
+    <div class="actions">
+      <button class="ghost" id="btnPrint">Cetak</button>
+      <button id="btnExport">Eksport Data</button>
+      <button class="warn" id="btnImportAll">Import CSV</button>
+      <button class="bad" id="btnReset">Kosongkan</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+    <!-- LEFT COLUMN -->
+    <section class="card pad">
+      <h3 class="section-title">Countdown</h3>
+      <div class="row" style="gap:14px;align-items:flex-end">
+        <div style="font-size:46px;font-weight:900" id="daysToHoliday">—</div>
+        <div class="small">hari ke cuti <br><span id="holidayName" class="badge">Cuti Pertengahan</span></div>
+      </div>
+      <div class="hr"></div>
+      <h3 class="section-title">KPI Disiplin</h3>
+      <div class="kpi">
+        <div class="item">
+          <div class="bubble goodbg" id="kpiSolved">0%</div>
+          <div style="flex:1">
+            <div class="row" style="justify-content:space-between">
+              <b>Kes diselesaikan</b><span class="small" id="kpiSolvedTxt">0/0</span>
+            </div>
+            <div class="progress"><i id="barSolved" style="width:0%"></i></div>
+          </div>
+        </div>
+        <div class="item">
+          <div class="bubble warnbg" id="kpiPending">0</div>
+          <div style="flex:1">
+            <div class="row" style="justify-content:space-between">
+              <b>Menunggu tindakan</b><span class="small" id="kpiPendingTxt">0</span>
+            </div>
+            <div class="progress"><i id="barPending" style="width:0%"></i></div>
+          </div>
+        </div>
+        <div class="item">
+          <div class="bubble infobg" id="kpiAttendance">0%</div>
+          <div style="flex:1">
+            <div class="row" style="justify-content:space-between">
+              <b>Kehadiran harian</b><span class="small" id="kpiAttendanceTxt">0/0 murid</span>
+            </div>
+            <div class="progress"><i id="barAttendance" style="width:0%"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+      <h3 class="section-title">Penapis</h3>
+      <div class="row">
+        <select id="filterClass">
+          <option value="">Semua kelas</option>
+        </select>
+        <select id="filterYear">
+          <option value="">Semua tahun</option>
+          <option>Pra</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+        </select>
+      </div>
+      <div class="smallmuted" style="margin-top:8px">Penapis mempengaruhi kad Statistik & Senarai Kes.</div>
+      <div class="hr"></div>
+      <div class="list">
+        <div class="li row" style="justify-content:space-between">
+          <div><b>Tambah Kes Pantas</b><div class="small">SSDM — catatan ringkas</div></div>
+          <button id="btnQuick">Tambah</button>
+        </div>
+        <div class="li">
+          <b>Templat CSV</b>
+          <div class="row footer-ctrl">
+            <button class="ghost" data-tmpl="ssdm">SSDM</button>
+            <button class="ghost" data-tmpl="att">Kehadiran</button>
+            <button class="ghost" data-tmpl="rmt">RMT</button>
+            <button class="ghost" data-tmpl="spbt">SPBT</button>
+          </div>
+          <div class="smallmuted">Klik untuk muat turun templat (tajuk lajur dipratetap).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER COLUMN -->
+    <section class="pad card">
+      <div class="head-row">
+        <h3 class="section-title">Kalendar HEM — Hari Ini</h3>
+        <div class="chips">
+          <span class="tag">Tarikh: <span id="today"></span></span>
+          <span class="tag">Acara: <span id="todayCount">0</span></span>
+        </div>
+      </div>
+      <div class="calendar list" id="calList"></div>
+
+      <div class="hr"></div>
+      <div class="head-row">
+        <h3 class="section-title">Statistik</h3>
+        <div class="chips">
+          <span class="chip"><i class="g"></i> Baik</span>
+          <span class="chip"><i class="w"></i> Perlu perhatian</span>
+          <span class="chip"><i class="b"></i> Kritikal</span>
+        </div>
+      </div>
+      <svg class="stat" id="statChart" viewBox="0 0 600 180" role="img" aria-label="Carta bar"></svg>
+
+      <div class="hr"></div>
+      <div class="head-row">
+        <h3 class="section-title">Senarai Kes (Terkini)</h3>
+        <div class="chips">
+          <span class="badge" id="caseCount">0 kes</span>
+        </div>
+      </div>
+      <div class="list" id="caseList"></div>
+    </section>
+
+    <!-- RIGHT COLUMN -->
+    <section class="pad card">
+      <div class="head-row">
+        <h3 class="section-title">Sub-Unit</h3>
+        <span class="small">Hub data & status</span>
+      </div>
+      <div class="chips" id="unitChips"></div>
+
+      <div class="hr"></div>
+      <h3 class="section-title">Upcoming</h3>
+      <div class="upcoming" id="upcoming"></div>
+
+      <div class="hr"></div>
+      <h3 class="section-title">Data Hub</h3>
+      <div class="list">
+        <div class="li">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <div><b>Import CSV</b><div class="small">Pilih sub-unit & muat naik</div></div>
+            <div class="row">
+              <select id="csvTarget">
+                <option value="ssdm">SSDM/Disiplin</option>
+                <option value="attendance">Kehadiran</option>
+                <option value="rmt">RMT</option>
+                <option value="kwamp">KWAMP</option>
+                <option value="spbt">SPBT</option>
+                <option value="ppda">PPDa</option>
+                <option value="kebajikan">Kebajikan/Kaunseling</option>
+                <option value="program">Program</option>
+              </select>
+              <label class="label-file" for="fileCsv">Pilih CSV</label>
+              <input id="fileCsv" type="file" accept=".csv" />
+            </div>
+            <div class="smallmuted">Format: UTF-8, koma (,). Tajuk ikut templat.</div>
+          </div>
+        </div>
+        <div class="li">
+          <b>Eksport & Sandaran</b>
+          <div class="footer-ctrl">
+            <button id="btnExport2">Eksport JSON</button>
+            <button class="ghost" id="btnSeed">Isi Data Contoh</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- MODAL QUICK CASE -->
+<div class="modal" id="modalQuick">
+  <div class="sheet">
+    <h3 class="section-title">Tambah Kes Pantas (SSDM)</h3>
+    <div class="row">
+      <div style="flex:1">
+        <label class="small">Nama Murid</label>
+        <input id="qName" type="text" placeholder="cth: Ahmad Fitri" />
+      </div>
+      <div style="width:140px">
+        <label class="small">Kelas</label>
+        <input id="qClass" type="text" placeholder="5 Cekal"/>
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div style="width:160px">
+        <label class="small">Tahap</label>
+        <select id="qLevel"><option>Ringan</option><option>Sederhana</option><option>Berat</option></select>
+      </div>
+      <div style="width:160px">
+        <label class="small">Status</label>
+        <select id="qStatus"><option>Baharu</option><option>Dalam tindakan</option><option>Selesai</option></select>
+      </div>
+      <div style="flex:1">
+        <label class="small">Catatan</label>
+        <input id="qNote" type="text" placeholder="cth: Lewat hadir, diberi nasihat"/>
+      </div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px">
+      <button class="ghost" id="qCancel">Batal</button>
+      <button id="qSave" class="good">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ------------------------ Data layer ------------------------ */
+const STORE_KEY = "hemhub.v1";
+const db = load() || {
+  ssdm: [],           // {id,date,name,class,level,status,note}
+  attendance: [],     // {date,class,total,present}
+  rmt: [],            // {name,class,eligible:boolean,receive:boolean}
+  kwamp: [],          // {name,class,eligible:boolean,receive:boolean}
+  spbt: [],           // {name,class,book,condition,return:boolean,penalty:number}
+  ppda: [],           // {date,program,target,reach}
+  kebajikan: [],      // {date,name,class,help_type,status}
+  program: [          // {date,time,title,place,unit,desc}
+    {date:t(0), time:"08:00", title:"Taklimat Disiplin Guru Kelas", place:"Bilik Mesyuarat", unit:"Disiplin", desc:"Kemas kini SOP & aliran SSDM"},
+    {date:t(2), time:"10:00", title:"Pemeriksaan 3K Zon A", place:"Blok A", unit:"3K", desc:"Audit kebersihan & keselamatan"},
+  ],
+  meta: {holidayDate: nextHoliday(), holidayName:"Cuti Pertengahan Penggal", classes:["Pra A","1 Amanah","1 Bestari","2 Amanah","3 Cemerlang","4 Bestari","5 Cekal","6 Wawasan"]}
+};
+save();
+
+/* ------------------------ Helpers ------------------------ */
+function t(offset){ const d=new Date(); d.setDate(d.getDate()+offset); return d.toISOString().slice(0,10) }
+function nextHoliday(){ const d=new Date(); const m=d.getMonth(); const y=d.getFullYear();
+  // anggaran: pertengahan penggal Jun / Nov. Pilih bulan terdekat seterusnya.
+  const target = new Date(y, (m<5?5:10), 15); return target.toISOString().slice(0,10);
+}
+function load(){ try{return JSON.parse(localStorage.getItem(STORE_KEY)||"")}catch(e){return null} }
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(db)) }
+function fmt(n){ return new Intl.NumberFormat('ms-MY').format(n) }
+function byFilterClassYear(rec){
+  const cls = document.getElementById('filterClass').value;
+  const yr  = document.getElementById('filterYear').value;
+  if(cls && rec.class!==cls) return false;
+  if(yr){
+    const has = (rec.class||"").match(/(^|\s)(Pra|[1-6])\b/);
+    const y = has ? has[2] : "";
+    if(String(y)!==String(yr)) return false;
+  }
+  return true;
+}
+
+/* ------------------------ UI: Countdown & KPI ------------------------ */
+function renderCountdown(){
+  const today = new Date().toISOString().slice(0,10);
+  const d1 = new Date(today), d2 = new Date(db.meta.holidayDate);
+  const diff = Math.max(0, Math.ceil((d2-d1)/86400000));
+  document.getElementById('daysToHoliday').textContent = diff;
+  document.getElementById('holidayName').textContent = db.meta.holidayName||"Cuti";
+}
+function renderKPI(){
+  const solved = db.ssdm.filter(x=>x.status==="Selesai").length;
+  const pending = db.ssdm.filter(x=>x.status!=="Selesai").length;
+  const total = db.ssdm.length;
+  const pSolved = total? Math.round(solved*100/total):0;
+  document.getElementById('kpiSolved').textContent = pSolved+"%";
+  document.getElementById('kpiSolvedTxt').textContent = `${solved}/${total}`;
+  document.getElementById('barSolved').style.width = pSolved+"%";
+  document.getElementById('kpiPending').textContent = pending;
+  document.getElementById('kpiPendingTxt').textContent = pending;
+  document.getElementById('barPending').style.width = Math.min(100, pending*10)+"%";
+
+  // kehadiran: guna rekod terakhir
+  const attByDate = (db.attendance||[]).sort((a,b)=>a.date<b.date?1:-1)[0];
+  const pct = attByDate? Math.round(attByDate.present*100/Math.max(1,attByDate.total)) : 0;
+  document.getElementById('kpiAttendance').textContent = pct+"%";
+  document.getElementById('kpiAttendanceTxt').textContent = attByDate? `${attByDate.present}/${attByDate.total} murid` : "0/0 murid";
+  document.getElementById('barAttendance').style.width = pct+"%";
+}
+
+/* ------------------------ UI: Chips Sub-Unit ------------------------ */
+function renderUnitChips(){
+  const units = [
+    {key:"ssdm", label:"Disiplin/SSDM", cnt:db.ssdm.length, color:"b"},
+    {key:"attendance", label:"Kehadiran", cnt:db.attendance.length, color:"i"},
+    {key:"3k", label:"3K (Kebersihan/Kesihatan/Keselamatan)", cnt:db.ppda.length, color:"w"},
+    {key:"rmt", label:"RMT", cnt:db.rmt.length, color:"g"},
+    {key:"kwamp", label:"KWAMP", cnt:db.kwamp.length, color:"g"},
+    {key:"spbt", label:"SPBT", cnt:db.spbt.length, color:"i"},
+    {key:"ppda", label:"PPDa", cnt:db.ppda.length, color:"w"},
+    {key:"kebajikan", label:"Kebajikan & Kaunseling", cnt:db.kebajikan.length, color:"g"},
+    {key:"program", label:"Program", cnt:db.program.length, color:"i"}
+  ];
+  const wrap = document.getElementById('unitChips'); wrap.innerHTML="";
+  units.forEach(u=>{
+    const el = document.createElement('div');
+    el.className="chip"; el.innerHTML = `<i class="${u.color}"></i>${u.label} <span class="badge">${u.cnt}</span>`;
+    wrap.appendChild(el);
+  });
+}
+
+/* ------------------------ UI: Calendar & Upcoming ------------------------ */
+function renderCalendar(){
+  const todayStr = new Date().toISOString().slice(0,10);
+  document.getElementById('today').textContent = new Date().toLocaleDateString('ms-MY',{weekday:'long', day:'2-digit',month:'short',year:'numeric'});
+  const today = db.program.filter(x=>x.date===todayStr);
+  document.getElementById('todayCount').textContent = today.length;
+  const list = document.getElementById('calList'); list.innerHTML="";
+  (today.length?today: [{time:"—", title:"Tiada acara", place:"", unit:"", desc:""}]).forEach(e=>{
+    const li = document.createElement('div');
+    li.className="slot";
+    li.innerHTML = `<div class="time">${e.time||""}</div>
+      <div class="what">
+        <div class="row" style="justify-content:space-between"><b>${e.title}</b><span class="badge">${e.unit||"HEM"}</span></div>
+        <div class="small">${e.place||""}</div>
+        <div class="smallmuted">${e.desc||""}</div>
+      </div>`;
+    list.appendChild(li);
+  });
+
+  // upcoming 7 hari
+  const up = document.getElementById('upcoming'); up.innerHTML="";
+  const next7 = db.program.filter(x=> new Date(x.date)>=new Date() ).sort((a,b)=>a.date>b.date?1:-1).slice(0,6);
+  next7.forEach(e=>{
+    const card = document.createElement('div'); card.className="card pad";
+    card.innerHTML = `<div class="row" style="justify-content:space-between"><b>${e.title}</b><span class="badge">${e.unit}</span></div>
+      <div class="small">${new Date(e.date).toLocaleDateString('ms-MY',{weekday:'short', day:'2-digit',month:'short'})} · ${e.time} · ${e.place}</div>
+      <div class="smallmuted">${e.desc}</div>`;
+    up.appendChild(card);
+  });
+}
+
+/* ------------------------ UI: Statistik (SVG bar) ------------------------ */
+function renderStat(){
+  const svg = document.getElementById('statChart'); svg.innerHTML="";
+  const W=600,H=180, pad=30, maxV = Math.max(10, db.ssdm.length || 10);
+  const filtered = db.ssdm.filter(byFilterClassYear);
+  // kumpul mengikut tahap
+  const groups = [
+    {k:"Ringan", c:"#8bd8bd"},
+    {k:"Sederhana", c:"#ffd166"},
+    {k:"Berat", c:"#ef476f"}
+  ];
+  const counts = groups.map(g=> filtered.filter(x=>x.level===g.k).length);
+  const labels = ["Ringan","Sederhana","Berat"];
+  // Axes
+  svg.insertAdjacentHTML('beforeend', `<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff" rx="12" ry="12"></rect>`);
+  svg.insertAdjacentHTML('beforeend', `<line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#e7ecf5"/>`);
+  const barW = (W-2*pad)/labels.length*0.6;
+  labels.forEach((lab,i)=>{
+    const v = counts[i], x = pad + (i+0.5)*(W-2*pad)/labels.length - barW/2;
+    const h = (H-2*pad)* (v/maxV);
+    const y = H-pad - h;
+    svg.insertAdjacentHTML('beforeend', `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${groups[i].c}"></rect>`);
+    svg.insertAdjacentHTML('beforeend', `<text x="${x+barW/2}" y="${H-pad+14}" text-anchor="middle" font-size="12" fill="#64748b">${lab}</text>`);
+    svg.insertAdjacentHTML('beforeend', `<text x="${x+barW/2}" y="${y-6}" text-anchor="middle" font-size="12" fill="#0b1324">${v}</text>`);
+  });
+}
+
+/* ------------------------ UI: Case List ------------------------ */
+function renderCaseList(){
+  const box = document.getElementById('caseList'); box.innerHTML="";
+  const arr = db.ssdm.filter(byFilterClassYear).sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
+  document.getElementById('caseCount').textContent = `${fmt(arr.length)} kes`;
+  if(!arr.length){ box.innerHTML = `<div class="li smallmuted">Tiada kes untuk penapis semasa.</div>`; return; }
+  arr.forEach(k=>{
+    const chip = k.status==="Selesai"?"goodbg": (k.status==="Baharu"?"badbg":"warnbg");
+    const li = document.createElement('div'); li.className="li";
+    li.innerHTML = `<div class="row" style="justify-content:space-between">
+        <div><b>${k.name}</b> <span class="small">(${k.class||"-"})</span></div>
+        <span class="badge">${new Date(k.date).toLocaleDateString('ms-MY')}</span>
+      </div>
+      <div class="row" style="gap:8px;margin:6px 0">
+        <span class="tag">Tahap: ${k.level}</span>
+        <span class="tag">Status: <b>${k.status}</b></span>
+      </div>
+      <div class="bubble ${chip}" style="display:inline-grid;place-content:center;padding:6px 10px">${k.note||"-"}</div>`;
+    box.appendChild(li);
+  });
+}
+
+/* ------------------------ Populate filters ------------------------ */
+function populateFilters(){
+  const sel = document.getElementById('filterClass');
+  sel.innerHTML = `<option value="">Semua kelas</option>` + (db.meta.classes||[]).map(c=>`<option>${c}</option>`).join('');
+}
+
+/* ------------------------ CSV Import / Export ------------------------ */
+document.getElementById('fileCsv').addEventListener('change', async (e)=>{
+  const target = document.getElementById('csvTarget').value;
+  const file = e.target.files[0]; if(!file) return;
+  const txt = await file.text(); const rows = parseCSV(txt);
+  const headers = rows.shift().map(h=>h.trim().toLowerCase());
+  const map = (obj)=>Object.fromEntries(headers.map((h,i)=>[h, obj[i]]));
+  const data = rows.map(r=>map(r));
+  // normalisasi asas ikut target
+  if(target==="ssdm"){
+    db.ssdm.push(...data.map(x=>({
+      id: crypto.randomUUID(), date: x.date||t(0), name:x.name||x.nama||"", class:x.class||x.kelas||"",
+      level: normLevel(x.level||x.tahap||"Ringan"), status: normStatus(x.status||"Baharu"), note:x.note||x.catatan||""
+    })));
+  }else if(target==="attendance"){
+    db.attendance.push(...data.map(x=>({date:x.date||t(0), class:x.class||x.kelas||"", total:+(x.total||x.jumlah||0), present:+(x.present||x.hadir||0)})));
+  }else if(target==="rmt"||target==="kwamp"){
+    db[target].push(...data.map(x=>({name:x.name||x.nama||"", class:x.class||x.kelas||"", eligible:yes(x.eligible||x.layak), receive:yes(x.receive||x.terima)})));
+  }else if(target==="spbt"){
+    db.spbt.push(...data.map(x=>({name:x.name||x.nama||"", class:x.class||x.kelas||"", book:x.book||x.buku||"", condition:x.condition||x.kondisi||"OK", return:yes(x.return||x.pulang), penalty:+(x.penalty||0)})));
+  }else if(target==="ppda"){
+    db.ppda.push(...data.map(x=>({date:x.date||t(0), program:x.program||"", target:+(x.target||0), reach:+(x.reach||0)})));
+  }else if(target==="kebajikan"){
+    db.kebajikan.push(...data.map(x=>({date:x.date||t(0), name:x.name||x.nama||"", class:x.class||x.kelas||"", help_type:x.help_type||x.bantuan||"", status:x.status||"Dalam tindakan"})));
+  }else if(target==="program"){
+    db.program.push(...data.map(x=>({date:x.date||t(0), time:x.time||"08:00", title:x.title||x.tajuk||"", place:x.place||x.tempat||"", unit:x.unit||"HEM", desc:x.desc||""})));
+  }
+  save(); e.target.value="";
+  refreshAll();
+  alert("Import selesai ke: "+target.toUpperCase());
+});
+function parseCSV(s){
+  // ringkas: sokong koma, baris baharu; tiada petikan bersarang
+  return s.trim().split(/\r?\n/).map(line=> line.split(",").map(c=>c.trim()));
+}
+function yes(v){ return String(v||"").toLowerCase().match(/^(ya|yes|1|true|terima|ok)$/)?true:false }
+function normLevel(v){ v=String(v).toLowerCase(); if(v.includes("berat"))return "Berat"; if(v.includes("seder"))return "Sederhana"; return "Ringan" }
+function normStatus(v){ v=String(v).toLowerCase(); if(v.includes("selesai"))return "Selesai"; if(v.includes("tindak"))return "Dalam tindakan"; return "Baharu" }
+
+document.getElementById('btnExport').onclick =
+document.getElementById('btnExport2').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download="hemhub-data.json"; a.click();
+}
+
+/* ------------------------ Templates CSV ------------------------ */
+document.querySelectorAll('[data-tmpl]').forEach(btn=>{
+  btn.onclick = ()=>{
+    const t = btn.dataset.tmpl;
+    let csv="";
+    if(t==="ssdm"){ csv="date,name,class,level,status,note\n2025-11-10,Ali,5 Cekal,Sederhana,Baharu,Lewat hadir\n"; }
+    if(t==="att"){ csv="date,class,total,present\n2025-11-10,5 Cekal,30,28\n"; }
+    if(t==="rmt"){ csv="name,class,eligible,receive\nAina,3 Cemerlang,ya,ya\n"; }
+    if(t==="spbt"){ csv="name,class,book,condition,return,penalty\nHakim,6 Wawasan,BM Tahun 6,baik,ya,0\n"; }
+    const blob = new Blob([csv],{type:"text/csv"});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`templat-${t}.csv`; a.click();
+  }
+});
+
+/* ------------------------ Seed data contoh ------------------------ */
+document.getElementById('btnSeed').onclick=()=>{
+  if(!confirm("Isi contoh? Data akan ditambah."))return;
+  db.ssdm.push(
+    {id:crypto.randomUUID(),date:t(0),name:"Ali",class:"5 Cekal",level:"Ringan",status:"Baharu",note:"Lewat hadir"},
+    {id:crypto.randomUUID(),date:t(-1),name:"Aina",class:"3 Cemerlang",level:"Sederhana",status:"Dalam tindakan",note:"Tidak membawa buku"},
+    {id:crypto.randomUUID(),date:t(-2),name:"Hakim",class:"6 Wawasan",level:"Berat",status:"Selesai",note:"Bergaduh, sesi kaunseling"}
+  );
+  db.attendance.push({date:t(0),class:"Semua",total:387,present:362});
+  save(); refreshAll();
+}
+
+/* ------------------------ Reset & Print ------------------------ */
+document.getElementById('btnReset').onclick=()=>{
+  if(!confirm("Kosongkan semua data?"))return;
+  localStorage.removeItem(STORE_KEY); location.reload();
+}
+document.getElementById('btnPrint').onclick=()=>window.print();
+
+/* ------------------------ Import quick controls ------------------------ */
+document.getElementById('btnImportAll').onclick=()=>document.getElementById('fileCsv').click();
+
+/* ------------------------ Quick Case Modal ------------------------ */
+const modal = document.getElementById('modalQuick');
+document.getElementById('btnQuick').onclick=()=>{modal.classList.add('show')}
+document.getElementById('qCancel').onclick=()=>modal.classList.remove('show');
+document.getElementById('qSave').onclick=()=>{
+  const r = {
+    id:crypto.randomUUID(),
+    date:new Date().toISOString().slice(0,10),
+    name:val('qName'), class:val('qClass'),
+    level:val('qLevel'), status:val('qStatus'),
+    note:val('qNote')
+  };
+  if(!r.name){ alert("Nama murid diperlukan."); return; }
+  db.ssdm.unshift(r); save(); modal.classList.remove('show'); refreshAll();
+  ['qName','qClass','qNote'].forEach(id=>document.getElementById(id).value="");
+}
+function val(id){return document.getElementById(id).value}
+
+/* ------------------------ Case filters ------------------------ */
+document.getElementById('filterClass').onchange =
+document.getElementById('filterYear').onchange = ()=>{ renderStat(); renderCaseList(); }
+
+/* ------------------------ Init ------------------------ */
+function refreshAll(){
+  populateFilters();
+  renderCountdown();
+  renderKPI();
+  renderUnitChips();
+  renderCalendar();
+  renderStat();
+  renderCaseList();
+}
+refreshAll();
+</script>
+</body>
+</html>
